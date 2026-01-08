@@ -1,0 +1,135 @@
+{% extends 'base.html' %}
+
+{% block title %}我的 - 科科今天吃什么{% endblock %}
+
+{% block content %}
+<div class="max-w-lg mx-auto">
+    
+    <!-- 用户信息卡片 -->
+    <div class="bg-gradient-to-br from-keke-primary to-orange-400 px-6 py-8">
+        {% if user.is_authenticated and user.profile %}
+        <div class="flex items-center">
+            <div class="w-16 h-16 bg-white rounded-full flex items-center justify-center relative">
+                <span class="text-3xl">👤</span>
+                {% if user.profile.certification_level >= 1 %}
+                <div class="absolute -bottom-1 -right-1 w-6 h-6 rounded-full flex items-center justify-center text-xs
+                    {% if user.profile.certification_level == 3 %}bg-gradient-to-r from-yellow-400 to-orange-500
+                    {% elif user.profile.certification_level == 2 %}bg-gradient-to-r from-purple-400 to-pink-500
+                    {% else %}bg-gradient-to-r from-blue-400 to-cyan-500{% endif %}">
+                    ⭐
+                </div>
+                {% endif %}
+            </div>
+            <div class="ml-4 text-white">
+                <h2 class="text-xl font-bold">{{ user.username }}</h2>
+                <div class="flex flex-wrap items-center gap-1 mt-1">
+                    {% if user.profile.is_vip_active %}
+                    <span class="bg-yellow-400 text-yellow-900 text-xs px-2 py-0.5 rounded-full font-medium">💎 VIP</span>
+                    {% endif %}
+                    {% if user.profile.certification_level >= 3 %}
+                    <span class="bg-gradient-to-r from-yellow-400 to-orange-500 text-white text-xs px-2 py-0.5 rounded-full font-medium">⭐⭐⭐ 高级认证</span>
+                    {% elif user.profile.certification_level == 2 %}
+                    <span class="bg-gradient-to-r from-purple-400 to-pink-500 text-white text-xs px-2 py-0.5 rounded-full font-medium">⭐⭐ 中级认证</span>
+                    {% elif user.profile.certification_level == 1 %}
+                    <span class="bg-gradient-to-r from-blue-400 to-cyan-500 text-white text-xs px-2 py-0.5 rounded-full font-medium">⭐ 认证用户</span>
+                    {% endif %}
+                </div>
+                <div class="flex items-center space-x-3 text-white/80 text-sm mt-1">
+                    <span>积分: {{ user.profile.points|default:0 }}</span>
+                    {% if user.profile.bonus_ai_quota > 0 %}
+                    <span>· 奖励配额: {{ user.profile.bonus_ai_quota }}次</span>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        {% elif user.is_authenticated %}
+        <!-- 已登录但没有 profile 的情况 -->
+        <div class="flex items-center">
+            <div class="w-16 h-16 bg-white rounded-full flex items-center justify-center">
+                <span class="text-3xl">👤</span>
+            </div>
+            <div class="ml-4 text-white">
+                <h2 class="text-xl font-bold">{{ user.username }}</h2>
+                <p class="text-white/80 text-sm mt-1">欢迎使用科科</p>
+            </div>
+        </div>
+        {% else %}
+        <!-- 未登录 -->
+        <div class="text-center text-white">
+            <div class="w-20 h-20 bg-white/20 rounded-full flex items-center justify-center mx-auto">
+                <span class="text-4xl">👤</span>
+            </div>
+            <p class="mt-4 text-lg">登录后享受更多功能</p>
+            <a href="{% url 'login' %}" class="inline-block mt-3 bg-white text-keke-primary px-6 py-2 rounded-full font-medium">
+                立即登录
+            </a>
+        </div>
+        {% endif %}
+    </div>
+    
+    {% if user.is_authenticated %}
+    <!-- 功能菜单 -->
+    <div class="bg-white mt-3">
+        <a href="{% url 'my_reviews' %}" class="flex items-center justify-between px-4 py-4 border-b">
+            <div class="flex items-center">
+                <span class="text-xl">📝</span>
+                <span class="ml-3 text-gray-800">我的评价</span>
+            </div>
+            <svg class="w-5 h-5 text-gray-400" fill="currentColor" viewBox="0 0 20 20">
+                <path fill-rule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" clip-rule="evenodd"/>
+            </svg>
+        </a>
+        <a href="{% url 'my_favorites' %}" class="flex items-center justify-between px-4 py-4 border-b">
+            <div class="flex items-center">
+                <span class="text-xl">❤️</span>
+                <span class="ml-3 text-gray-800">我的收藏</span>
+            </div>
+            <svg class="w-5 h-5 text-gray-400" fill="currentColor" viewBox="0 0 20 20">
+                <path fill-rule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" clip-rule="evenodd"/>
+            </svg>
+        </a>
+        <a href="{% url 'dining_history' %}" class="flex items-center justify-between px-4 py-4 border-b">
+            <div class="flex items-center">
+                <span class="text-xl">🕐</span>
+                <span class="ml-3 text-gray-800">用餐记录</span>
+            </div>
+            <svg class="w-5 h-5 text-gray-400" fill="currentColor" viewBox="0 0 20 20">
+                <path fill-rule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" clip-rule="evenodd"/>
+            </svg>
+        </a>
+        <a href="{% url 'settings' %}" class="flex items-center justify-between px-4 py-4">
+            <div class="flex items-center">
+                <span class="text-xl">⚙️</span>
+                <span class="ml-3 text-gray-800">设置</span>
+            </div>
+            <svg class="w-5 h-5 text-gray-400" fill="currentColor" viewBox="0 0 20 20">
+                <path fill-rule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" clip-rule="evenodd"/>
+            </svg>
+        </a>
+    </div>
+    
+    <!-- VIP 推广 -->
+    {% if not user.profile or not user.profile.is_vip_active %}
+    <div class="mx-4 mt-4 p-4 bg-gradient-to-r from-purple-50 to-pink-50 rounded-xl border border-purple-100">
+        <div class="flex items-center justify-between">
+            <div>
+                <h3 class="font-bold text-gray-800">💎 升级 VIP</h3>
+                <p class="text-sm text-gray-500 mt-1">解锁 AI 定制推荐</p>
+            </div>
+            <a href="{% url 'vip' %}" class="bg-gradient-to-r from-purple-500 to-pink-500 text-white px-4 py-2 rounded-lg text-sm font-medium">
+                了解详情
+            </a>
+        </div>
+    </div>
+    {% endif %}
+    
+    <!-- 退出登录 -->
+    <div class="px-4 mt-6">
+        <a href="{% url 'logout' %}" class="block w-full text-center py-3 bg-gray-100 text-gray-600 rounded-xl">
+            退出登录
+        </a>
+    </div>
+    {% endif %}
+    
+</div>
+{% endblock %}

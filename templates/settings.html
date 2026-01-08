@@ -1,0 +1,204 @@
+{% extends 'base.html' %}
+
+{% block title %}设置 - 科科今天吃什么{% endblock %}
+
+{% block content %}
+<div class="max-w-lg mx-auto bg-gray-50 min-h-screen">
+    
+    <!-- 顶部导航 -->
+    <div class="sticky top-0 bg-white z-40 flex items-center justify-between px-4 py-3 border-b">
+        <a href="javascript:history.back()" class="text-gray-600">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/>
+            </svg>
+        </a>
+        <h1 class="font-medium text-gray-800">设置</h1>
+        <div class="w-6"></div>
+    </div>
+    
+    <!-- 账号设置 -->
+    <div class="mt-3 bg-white">
+        <div class="px-4 py-3 border-b border-gray-100">
+            <h3 class="text-sm font-medium text-gray-400">账号设置</h3>
+        </div>
+        
+        <div class="divide-y divide-gray-100">
+            <div class="flex items-center justify-between px-4 py-4">
+                <div class="flex items-center">
+                    <span class="text-lg">👤</span>
+                    <span class="ml-3 text-gray-800">用户名</span>
+                </div>
+                <div class="flex items-center text-gray-400">
+                    <span class="text-sm">{{ user.username }}</span>
+                </div>
+            </div>
+            
+            <div class="flex items-center justify-between px-4 py-4">
+                <div class="flex items-center">
+                    <span class="text-lg">📧</span>
+                    <span class="ml-3 text-gray-800">邮箱</span>
+                </div>
+                <div class="flex items-center text-gray-400">
+                    <span class="text-sm">{{ user.email|default:"未绑定" }}</span>
+                </div>
+            </div>
+            
+            <a href="#" onclick="alert('功能开发中')" class="flex items-center justify-between px-4 py-4">
+                <div class="flex items-center">
+                    <span class="text-lg">🔒</span>
+                    <span class="ml-3 text-gray-800">修改密码</span>
+                </div>
+                <svg class="w-5 h-5 text-gray-300" fill="currentColor" viewBox="0 0 20 20">
+                    <path fill-rule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" clip-rule="evenodd"/>
+                </svg>
+            </a>
+        </div>
+    </div>
+    
+    <!-- 口味偏好 -->
+    <div class="mt-3 bg-white">
+        <div class="px-4 py-3 border-b border-gray-100">
+            <h3 class="text-sm font-medium text-gray-400">口味偏好</h3>
+        </div>
+        
+        <div class="divide-y divide-gray-100">
+            <a href="#" onclick="alert('功能开发中')" class="flex items-center justify-between px-4 py-4">
+                <div class="flex items-center">
+                    <span class="text-lg">❤️</span>
+                    <span class="ml-3 text-gray-800">喜欢的口味</span>
+                </div>
+                <div class="flex items-center">
+                    {% if user.profile and user.profile.preference_tags %}
+                    <div class="flex flex-wrap gap-1 mr-2">
+                        {% for tag in user.profile.preference_tags|slice:":3" %}
+                        <span class="text-xs bg-orange-100 text-orange-600 px-2 py-0.5 rounded">{{ tag }}</span>
+                        {% endfor %}
+                        {% if user.profile.preference_tags|length > 3 %}
+                        <span class="text-xs text-gray-400">+{{ user.profile.preference_tags|length|add:"-3" }}</span>
+                        {% endif %}
+                    </div>
+                    {% else %}
+                    <span class="text-sm text-gray-400 mr-2">未设置</span>
+                    {% endif %}
+                    <svg class="w-5 h-5 text-gray-300" fill="currentColor" viewBox="0 0 20 20">
+                        <path fill-rule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" clip-rule="evenodd"/>
+                    </svg>
+                </div>
+            </a>
+            
+            <a href="#" onclick="alert('功能开发中')" class="flex items-center justify-between px-4 py-4">
+                <div class="flex items-center">
+                    <span class="text-lg">🚫</span>
+                    <span class="ml-3 text-gray-800">忌口</span>
+                </div>
+                <div class="flex items-center">
+                    {% if user.profile and user.profile.avoid_tags %}
+                    <div class="flex flex-wrap gap-1 mr-2">
+                        {% for tag in user.profile.avoid_tags|slice:":3" %}
+                        <span class="text-xs bg-gray-100 text-gray-600 px-2 py-0.5 rounded">{{ tag }}</span>
+                        {% endfor %}
+                        {% if user.profile.avoid_tags|length > 3 %}
+                        <span class="text-xs text-gray-400">+{{ user.profile.avoid_tags|length|add:"-3" }}</span>
+                        {% endif %}
+                    </div>
+                    {% else %}
+                    <span class="text-sm text-gray-400 mr-2">未设置</span>
+                    {% endif %}
+                    <svg class="w-5 h-5 text-gray-300" fill="currentColor" viewBox="0 0 20 20">
+                        <path fill-rule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" clip-rule="evenodd"/>
+                    </svg>
+                </div>
+            </a>
+        </div>
+    </div>
+    
+    <!-- 通知设置 -->
+    <div class="mt-3 bg-white">
+        <div class="px-4 py-3 border-b border-gray-100">
+            <h3 class="text-sm font-medium text-gray-400">通知设置</h3>
+        </div>
+        
+        <div class="divide-y divide-gray-100">
+            <div class="flex items-center justify-between px-4 py-4">
+                <div class="flex items-center">
+                    <span class="text-lg">🔔</span>
+                    <span class="ml-3 text-gray-800">推送通知</span>
+                </div>
+                <label class="relative inline-flex items-center cursor-pointer">
+                    <input type="checkbox" class="sr-only peer" checked>
+                    <div class="w-11 h-6 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-keke-primary"></div>
+                </label>
+            </div>
+            
+            <div class="flex items-center justify-between px-4 py-4">
+                <div class="flex items-center">
+                    <span class="text-lg">📩</span>
+                    <span class="ml-3 text-gray-800">邮件提醒</span>
+                </div>
+                <label class="relative inline-flex items-center cursor-pointer">
+                    <input type="checkbox" class="sr-only peer">
+                    <div class="w-11 h-6 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-keke-primary"></div>
+                </label>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 其他 -->
+    <div class="mt-3 bg-white">
+        <div class="px-4 py-3 border-b border-gray-100">
+            <h3 class="text-sm font-medium text-gray-400">其他</h3>
+        </div>
+        
+        <div class="divide-y divide-gray-100">
+            <a href="#" onclick="alert('功能开发中')" class="flex items-center justify-between px-4 py-4">
+                <div class="flex items-center">
+                    <span class="text-lg">📖</span>
+                    <span class="ml-3 text-gray-800">用户协议</span>
+                </div>
+                <svg class="w-5 h-5 text-gray-300" fill="currentColor" viewBox="0 0 20 20">
+                    <path fill-rule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" clip-rule="evenodd"/>
+                </svg>
+            </a>
+            
+            <a href="#" onclick="alert('功能开发中')" class="flex items-center justify-between px-4 py-4">
+                <div class="flex items-center">
+                    <span class="text-lg">🔐</span>
+                    <span class="ml-3 text-gray-800">隐私政策</span>
+                </div>
+                <svg class="w-5 h-5 text-gray-300" fill="currentColor" viewBox="0 0 20 20">
+                    <path fill-rule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" clip-rule="evenodd"/>
+                </svg>
+            </a>
+            
+            <a href="#" onclick="alert('功能开发中')" class="flex items-center justify-between px-4 py-4">
+                <div class="flex items-center">
+                    <span class="text-lg">💬</span>
+                    <span class="ml-3 text-gray-800">意见反馈</span>
+                </div>
+                <svg class="w-5 h-5 text-gray-300" fill="currentColor" viewBox="0 0 20 20">
+                    <path fill-rule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" clip-rule="evenodd"/>
+                </svg>
+            </a>
+            
+            <div class="flex items-center justify-between px-4 py-4">
+                <div class="flex items-center">
+                    <span class="text-lg">📱</span>
+                    <span class="ml-3 text-gray-800">当前版本</span>
+                </div>
+                <span class="text-sm text-gray-400">v1.0.0</span>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 清除缓存 -->
+    <div class="mt-3 bg-white">
+        <button onclick="alert('缓存已清除')" class="w-full flex items-center justify-center px-4 py-4 text-gray-600 hover:bg-gray-50">
+            <span class="text-lg mr-2">🗑️</span>
+            <span>清除缓存</span>
+        </button>
+    </div>
+    
+    <!-- 底部占位 -->
+    <div class="h-24"></div>
+</div>
+{% endblock %}

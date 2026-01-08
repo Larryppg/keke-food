@@ -1,0 +1,148 @@
+{% extends 'base.html' %}
+
+{% block title %}本周红榜 - 科科今天吃什么{% endblock %}
+
+{% block extra_css %}
+<style>
+    .flame-bg {
+        background: linear-gradient(135deg, #FF6B35 0%, #FF4500 50%, #FF8C00 100%);
+    }
+    .rank-badge {
+        width: 28px;
+        height: 28px;
+        font-weight: bold;
+    }
+    .rank-1 { background: linear-gradient(135deg, #FFD700, #FFA500); }
+    .rank-2 { background: linear-gradient(135deg, #C0C0C0, #A9A9A9); }
+    .rank-3 { background: linear-gradient(135deg, #CD7F32, #8B4513); }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="max-w-lg mx-auto">
+    
+    <!-- 顶部 -->
+    <div class="flame-bg px-4 py-6">
+        <div class="flex items-center mb-4">
+            <a href="javascript:history.back()" class="text-white">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/>
+                </svg>
+            </a>
+        </div>
+        <div class="text-center text-white">
+            <h1 class="text-3xl font-bold">🔥 本周红榜</h1>
+            <p class="mt-2 text-white/80">{{ week_start|date:"m月d日" }} - {{ week_end|date:"m月d日" }}</p>
+            <p class="mt-1 text-sm text-white/60">根据用户评价、收藏量综合排名</p>
+        </div>
+    </div>
+    
+    <!-- 排行榜列表 -->
+    <div class="px-4 py-4 bg-gray-50 min-h-screen">
+        
+        {% if top_restaurants %}
+        
+        <!-- TOP 3 特别展示 -->
+        <div class="mb-6">
+            <div class="grid grid-cols-3 gap-3">
+                {% for restaurant in top_restaurants|slice:":3" %}
+                <a href="{% url 'restaurant_detail' restaurant.id %}" class="block">
+                    <div class="bg-white rounded-xl p-3 text-center shadow-sm relative">
+                        <!-- 排名徽章 -->
+                        <div class="rank-badge rank-{{ forloop.counter }} rounded-full flex items-center justify-center text-white text-sm absolute -top-2 -left-2 shadow">
+                            {{ forloop.counter }}
+                        </div>
+                        
+                        <!-- 图片 -->
+                        <div class="w-16 h-16 mx-auto rounded-xl overflow-hidden bg-gray-100">
+                            {% if restaurant.cover_image %}
+                            <img src="{{ restaurant.cover_image.url }}" alt="{{ restaurant.name }}" class="w-full h-full object-cover">
+                            {% else %}
+                            <div class="w-full h-full flex items-center justify-center text-2xl">🍽️</div>
+                            {% endif %}
+                        </div>
+                        
+                        <!-- 名称 -->
+                        <h4 class="mt-2 text-sm font-medium text-gray-800 truncate">{{ restaurant.name }}</h4>
+                        
+                        <!-- 评级 -->
+                        <div class="mt-1">
+                            {% if restaurant.rating_level >= 4 %}
+                            <span class="text-xs text-keke-primary">{{ restaurant.get_rating_level_display }}</span>
+                            {% else %}
+                            <span class="text-xs text-gray-400">{{ restaurant.get_rating_level_display }}</span>
+                            {% endif %}
+                        </div>
+                    </div>
+                </a>
+                {% endfor %}
+            </div>
+        </div>
+        
+        <!-- 其余排名 -->
+        <div class="space-y-3">
+            {% for restaurant in top_restaurants|slice:"3:" %}
+            <a href="{% url 'restaurant_detail' restaurant.id %}" class="flex items-center bg-white rounded-xl p-3 shadow-sm">
+                <!-- 排名 -->
+                <div class="w-8 text-center">
+                    <span class="text-lg font-bold text-gray-400">{{ forloop.counter|add:3 }}</span>
+                </div>
+                
+                <!-- 图片 -->
+                <div class="w-14 h-14 rounded-lg overflow-hidden bg-gray-100 ml-2">
+                    {% if restaurant.cover_image %}
+                    <img src="{{ restaurant.cover_image.url }}" alt="{{ restaurant.name }}" class="w-full h-full object-cover">
+                    {% else %}
+                    <div class="w-full h-full flex items-center justify-center text-xl">🍽️</div>
+                    {% endif %}
+                </div>
+                
+                <!-- 信息 -->
+                <div class="flex-1 ml-3">
+                    <h4 class="font-medium text-gray-800">{{ restaurant.name }}</h4>
+                    <div class="flex items-center mt-1 space-x-2">
+                        {% if restaurant.rating_level == 5 %}
+                        <span class="text-xs px-2 py-0.5 rounded badge-gold text-white">👑 人上人</span>
+                        {% elif restaurant.rating_level == 4 %}
+                        <span class="text-xs px-2 py-0.5 rounded badge-red text-white">🔥 顶尖</span>
+                        {% elif restaurant.rating_level == 3 %}
+                        <span class="text-xs px-2 py-0.5 rounded badge-blue text-white">👍 夯</span>
+                        {% endif %}
+                        <span class="text-xs text-gray-400">{{ restaurant.location|truncatechars:10 }}</span>
+                    </div>
+                </div>
+                
+                <!-- 箭头 -->
+                <svg class="w-5 h-5 text-gray-300" fill="currentColor" viewBox="0 0 20 20">
+                    <path fill-rule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" clip-rule="evenodd"/>
+                </svg>
+            </a>
+            {% endfor %}
+        </div>
+        
+        {% else %}
+        <div class="text-center py-16 text-gray-400">
+            <div class="text-5xl mb-4">📊</div>
+            <p class="font-medium">本周红榜正在统计中</p>
+            <p class="text-sm mt-2">敬请期待～</p>
+        </div>
+        {% endif %}
+        
+        <!-- 说明卡片 -->
+        <div class="mt-6 p-4 bg-orange-50 rounded-xl border border-orange-100">
+            <h4 class="font-bold text-gray-800 flex items-center">
+                <span class="mr-2">📖</span>
+                红榜规则
+            </h4>
+            <ul class="mt-2 text-sm text-gray-600 space-y-1">
+                <li>• 综合评级、用户评价、收藏热度排名</li>
+                <li>• 每周一自动更新</li>
+                <li>• 仅展示评级 ≥ 3 (夯) 的优质餐厅</li>
+            </ul>
+        </div>
+    </div>
+    
+    <!-- 底部占位 -->
+    <div class="h-24"></div>
+</div>
+{% endblock %}

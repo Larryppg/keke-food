@@ -1,0 +1,99 @@
+{% extends 'base.html' %}
+
+{% block title %}用餐记录 - 科科今天吃什么{% endblock %}
+
+{% block content %}
+<div class="max-w-lg mx-auto bg-white min-h-screen">
+    
+    <!-- 顶部导航 -->
+    <div class="sticky top-0 bg-white z-40 flex items-center justify-between px-4 py-3 border-b">
+        <a href="javascript:history.back()" class="text-gray-600">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/>
+            </svg>
+        </a>
+        <h1 class="font-medium text-gray-800">用餐记录</h1>
+        <div class="w-6"></div>
+    </div>
+    
+    <!-- 说明卡片 -->
+    <div class="mx-4 mt-4 p-4 bg-blue-50 rounded-xl border border-blue-100">
+        <div class="flex items-start">
+            <span class="text-xl">💡</span>
+            <div class="ml-3">
+                <h4 class="font-medium text-gray-800">用餐记录有什么用？</h4>
+                <p class="text-sm text-gray-500 mt-1">AI 会根据你的用餐历史，避免重复推荐，让你每天都有新选择！</p>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 记录列表 -->
+    <div class="px-4 py-4">
+        {% if history_list %}
+        
+        {% regroup history_list by visited_at|date:"Y-m-d" as history_by_date %}
+        
+        {% for date_group in history_by_date %}
+        <div class="mb-6">
+            <!-- 日期标题 -->
+            <div class="flex items-center mb-3">
+                <span class="text-sm font-medium text-gray-400">{{ date_group.grouper }}</span>
+                <div class="flex-1 h-px bg-gray-100 ml-3"></div>
+            </div>
+            
+            <!-- 当日记录 -->
+            <div class="space-y-3">
+                {% for record in date_group.list %}
+                <a href="{% url 'restaurant_detail' record.restaurant.id %}" class="flex items-center bg-gray-50 rounded-xl p-3 hover:bg-gray-100 transition">
+                    <div class="w-14 h-14 rounded-lg overflow-hidden bg-gray-200 flex-shrink-0">
+                        {% if record.restaurant.cover_image %}
+                        <img src="{{ record.restaurant.cover_image.url }}" alt="{{ record.restaurant.name }}" class="w-full h-full object-cover">
+                        {% else %}
+                        <div class="w-full h-full flex items-center justify-center text-xl">🍽️</div>
+                        {% endif %}
+                    </div>
+                    <div class="ml-3 flex-1">
+                        <h4 class="font-medium text-gray-800">{{ record.restaurant.name }}</h4>
+                        <div class="flex items-center mt-1 text-xs text-gray-400">
+                            <span>📍 {{ record.restaurant.location|truncatechars:15 }}</span>
+                            <span class="mx-2">·</span>
+                            <span>{{ record.visited_at|time:"H:i" }}</span>
+                        </div>
+                    </div>
+                    <svg class="w-5 h-5 text-gray-300" fill="currentColor" viewBox="0 0 20 20">
+                        <path fill-rule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" clip-rule="evenodd"/>
+                    </svg>
+                </a>
+                {% endfor %}
+            </div>
+        </div>
+        {% endfor %}
+        
+        {% else %}
+        <div class="text-center py-16 text-gray-400">
+            <div class="text-5xl mb-4">🍽️</div>
+            <p class="font-medium">暂无用餐记录</p>
+            <p class="text-sm mt-2">去探索美食并记录下来吧！</p>
+            <a href="{% url 'discover' %}" class="inline-block mt-4 px-6 py-2 bg-keke-primary text-white rounded-full text-sm">
+                去发现美食
+            </a>
+        </div>
+        {% endif %}
+    </div>
+    
+    <!-- 手动添加记录入口 -->
+    {% if history_list %}
+    <div class="px-4 pb-8">
+        <a href="{% url 'discover' %}" class="flex items-center justify-center py-3 border-2 border-dashed border-gray-200 rounded-xl text-gray-400 hover:border-keke-primary hover:text-keke-primary transition">
+            <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/>
+            </svg>
+            <span>添加用餐记录</span>
+        </a>
+    </div>
+    {% endif %}
+    
+    <!-- 底部占位 -->
+    <div class="h-24"></div>
+</div>
+{% endblock %}

@@ -1,0 +1,120 @@
+{% extends 'base.html' %}
+
+{% block title %}写评价 - {{ restaurant.name }}{% endblock %}
+
+{% block content %}
+<div class="max-w-lg mx-auto bg-white min-h-screen">
+    
+    <!-- 顶部 -->
+    <div class="sticky top-0 bg-white z-40 flex items-center justify-between px-4 py-3 border-b">
+        <a href="javascript:history.back()" class="text-gray-600">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+            </svg>
+        </a>
+        <h1 class="font-medium text-gray-800">写评价</h1>
+        <button type="submit" form="review-form" class="text-keke-primary font-medium">发布</button>
+    </div>
+    
+    <!-- 餐厅信息 -->
+    <div class="px-4 py-3 border-b bg-gray-50">
+        <div class="flex items-center">
+            <div class="w-12 h-12 rounded-lg overflow-hidden bg-gray-200">
+                {% if restaurant.cover_image %}
+                <img src="{{ restaurant.cover_image.url }}" alt="{{ restaurant.name }}" class="w-full h-full object-cover">
+                {% else %}
+                <div class="w-full h-full flex items-center justify-center text-xl">🍽️</div>
+                {% endif %}
+            </div>
+            <div class="ml-3">
+                <h3 class="font-medium text-gray-800">{{ restaurant.name }}</h3>
+                <p class="text-xs text-gray-500">{{ restaurant.location }}</p>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 评价表单 -->
+    <form id="review-form" method="post" action="{% url 'submit_review' restaurant.id %}" class="p-4">
+        {% csrf_token %}
+        
+        <!-- 评分 -->
+        <div class="mb-6">
+            <label class="block text-sm font-medium text-gray-700 mb-2">打分</label>
+            <div class="flex items-center space-x-2" id="rating-stars">
+                {% for i in "12345" %}
+                <button type="button" class="star text-3xl text-gray-300 transition" data-rating="{{ forloop.counter }}">★</button>
+                {% endfor %}
+            </div>
+            <input type="hidden" name="rating" id="rating-input" value="5" required>
+        </div>
+        
+        <!-- 评价内容 -->
+        <div class="mb-6">
+            <label class="block text-sm font-medium text-gray-700 mb-2">评价内容</label>
+            <textarea name="content" 
+                      rows="6" 
+                      placeholder="分享你的用餐体验吧... (10-500字)"
+                      class="w-full p-3 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-keke-primary resize-none"
+                      required
+                      minlength="10"
+                      maxlength="500"></textarea>
+            <p class="text-xs text-gray-400 mt-1 text-right"><span id="char-count">0</span>/500</p>
+        </div>
+        
+        <!-- 图片上传 (简化版，暂不实现真正上传) -->
+        <div class="mb-6">
+            <label class="block text-sm font-medium text-gray-700 mb-2">添加图片 (可选)</label>
+            <div class="flex items-center space-x-2">
+                <label class="w-20 h-20 border-2 border-dashed border-gray-300 rounded-xl flex flex-col items-center justify-center cursor-pointer hover:border-keke-primary">
+                    <svg class="w-6 h-6 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/>
+                    </svg>
+                    <span class="text-xs text-gray-400 mt-1">添加</span>
+                    <input type="file" name="images" accept="image/*" multiple class="hidden">
+                </label>
+            </div>
+        </div>
+        
+        <!-- 提示 -->
+        <div class="p-3 bg-yellow-50 rounded-xl text-sm text-yellow-700">
+            <p>📝 评价将在审核通过后展示</p>
+            <p class="mt-1">💡 真实、客观的评价更容易通过审核哦~</p>
+        </div>
+    </form>
+</div>
+
+<script>
+// 星级评分
+const stars = document.querySelectorAll('.star');
+const ratingInput = document.getElementById('rating-input');
+
+stars.forEach((star, index) => {
+    star.addEventListener('click', function() {
+        const rating = this.dataset.rating;
+        ratingInput.value = rating;
+        
+        stars.forEach((s, i) => {
+            if (i < rating) {
+                s.classList.remove('text-gray-300');
+                s.classList.add('text-yellow-400');
+            } else {
+                s.classList.remove('text-yellow-400');
+                s.classList.add('text-gray-300');
+            }
+        });
+    });
+    
+    // 默认5星
+    star.classList.remove('text-gray-300');
+    star.classList.add('text-yellow-400');
+});
+
+// 字数统计
+const textarea = document.querySelector('textarea[name="content"]');
+const charCount = document.getElementById('char-count');
+
+textarea.addEventListener('input', function() {
+    charCount.textContent = this.value.length;
+});
+</script>
+{% endblock %}

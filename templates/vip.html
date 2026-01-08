@@ -1,0 +1,271 @@
+{% extends 'base.html' %}
+
+{% block title %}VIP 会员 - 科科今天吃什么{% endblock %}
+
+{% block extra_css %}
+<style>
+    .vip-gradient {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 50%, #f093fb 100%);
+    }
+    .benefit-card {
+        background: rgba(255, 255, 255, 0.95);
+        backdrop-filter: blur(10px);
+    }
+    .shine {
+        background: linear-gradient(90deg, transparent, rgba(255,255,255,0.4), transparent);
+        animation: shine 2s infinite;
+    }
+    @keyframes shine {
+        0% { transform: translateX(-100%); }
+        100% { transform: translateX(100%); }
+    }
+    .price-tag {
+        background: linear-gradient(135deg, #FFD700, #FFA500);
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="max-w-lg mx-auto min-h-screen">
+    
+    <!-- 顶部导航 -->
+    <div class="sticky top-0 vip-gradient z-40 flex items-center justify-between px-4 py-3">
+        <a href="javascript:history.back()" class="text-white">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/>
+            </svg>
+        </a>
+        <h1 class="font-bold text-white text-lg">VIP 会员</h1>
+        <div class="w-6"></div>
+    </div>
+    
+    <!-- 会员状态卡片 -->
+    <div class="vip-gradient px-6 py-8">
+        {% if user.is_authenticated and user.profile and user.profile.is_vip_active %}
+        <!-- VIP 用户 -->
+        <div class="text-center text-white">
+            <div class="w-24 h-24 mx-auto bg-white/20 rounded-full flex items-center justify-center mb-4 relative overflow-hidden">
+                <span class="text-5xl">💎</span>
+                <div class="absolute inset-0 shine"></div>
+            </div>
+            <h2 class="text-2xl font-bold">尊贵会员</h2>
+            <p class="text-white/80 mt-2">有效期至：{{ user.profile.vip_expire_at|date:"Y-m-d" }}</p>
+            <div class="mt-4 inline-flex items-center bg-white/20 px-4 py-2 rounded-full">
+                <span class="text-yellow-300">⭐</span>
+                <span class="ml-2">已累计节省 {{ user.profile.points|default:0 }} 分钟选择时间</span>
+            </div>
+        </div>
+        {% else %}
+        <!-- 非 VIP 用户 -->
+        <div class="text-center text-white">
+            <div class="w-24 h-24 mx-auto bg-white/20 rounded-full flex items-center justify-center mb-4">
+                <span class="text-5xl">🎁</span>
+            </div>
+            <h2 class="text-2xl font-bold">开通 VIP</h2>
+            <p class="text-white/80 mt-2">解锁全部高级功能</p>
+        </div>
+        {% endif %}
+    </div>
+    
+    <!-- VIP 特权列表 -->
+    <div class="px-4 py-6">
+        <h3 class="font-bold text-gray-800 text-lg mb-4">💎 VIP 专属特权</h3>
+        
+        <div class="space-y-4">
+            <!-- 特权1: AI 对话推荐 -->
+            <div class="benefit-card p-4 rounded-xl border border-gray-100 shadow-sm">
+                <div class="flex items-start">
+                    <div class="w-12 h-12 bg-gradient-to-br from-purple-500 to-pink-500 rounded-xl flex items-center justify-center flex-shrink-0">
+                        <span class="text-2xl">🤖</span>
+                    </div>
+                    <div class="ml-4 flex-1">
+                        <h4 class="font-bold text-gray-800">AI 对话式推荐</h4>
+                        <p class="text-sm text-gray-500 mt-1">告诉 AI 你的口味偏好，获得最精准的个性化推荐</p>
+                        <div class="mt-2 flex items-center text-xs">
+                            <span class="bg-purple-100 text-purple-600 px-2 py-0.5 rounded">无限次对话</span>
+                            <span class="ml-2 text-gray-400">普通用户 5次/天</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 特权2: 优先展示 -->
+            <div class="benefit-card p-4 rounded-xl border border-gray-100 shadow-sm">
+                <div class="flex items-start">
+                    <div class="w-12 h-12 bg-gradient-to-br from-yellow-400 to-orange-500 rounded-xl flex items-center justify-center flex-shrink-0">
+                        <span class="text-2xl">⭐</span>
+                    </div>
+                    <div class="ml-4 flex-1">
+                        <h4 class="font-bold text-gray-800">评价优先展示</h4>
+                        <p class="text-sm text-gray-500 mt-1">VIP 的评价将获得优先审核和置顶展示机会</p>
+                        <div class="mt-2 flex items-center text-xs">
+                            <span class="bg-yellow-100 text-yellow-700 px-2 py-0.5 rounded">专属标识</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 特权3: 独家内容 -->
+            <div class="benefit-card p-4 rounded-xl border border-gray-100 shadow-sm">
+                <div class="flex items-start">
+                    <div class="w-12 h-12 bg-gradient-to-br from-green-400 to-teal-500 rounded-xl flex items-center justify-center flex-shrink-0">
+                        <span class="text-2xl">🔒</span>
+                    </div>
+                    <div class="ml-4 flex-1">
+                        <h4 class="font-bold text-gray-800">独家探店内容</h4>
+                        <p class="text-sm text-gray-500 mt-1">解锁隐藏餐厅、后厨实拍等 VIP 专属内容</p>
+                        <div class="mt-2 flex items-center text-xs">
+                            <span class="bg-green-100 text-green-600 px-2 py-0.5 rounded">深度测评</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 特权4: 免广告 -->
+            <div class="benefit-card p-4 rounded-xl border border-gray-100 shadow-sm">
+                <div class="flex items-start">
+                    <div class="w-12 h-12 bg-gradient-to-br from-blue-400 to-indigo-500 rounded-xl flex items-center justify-center flex-shrink-0">
+                        <span class="text-2xl">🚫</span>
+                    </div>
+                    <div class="ml-4 flex-1">
+                        <h4 class="font-bold text-gray-800">纯净无广告</h4>
+                        <p class="text-sm text-gray-500 mt-1">告别烦人的推广内容，享受纯粹的美食体验</p>
+                        <div class="mt-2 flex items-center text-xs">
+                            <span class="bg-blue-100 text-blue-600 px-2 py-0.5 rounded">清爽界面</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 特权5: 专属客服 -->
+            <div class="benefit-card p-4 rounded-xl border border-gray-100 shadow-sm">
+                <div class="flex items-start">
+                    <div class="w-12 h-12 bg-gradient-to-br from-pink-400 to-rose-500 rounded-xl flex items-center justify-center flex-shrink-0">
+                        <span class="text-2xl">💬</span>
+                    </div>
+                    <div class="ml-4 flex-1">
+                        <h4 class="font-bold text-gray-800">专属客服通道</h4>
+                        <p class="text-sm text-gray-500 mt-1">遇到问题？VIP 专属通道快速响应</p>
+                        <div class="mt-2 flex items-center text-xs">
+                            <span class="bg-pink-100 text-pink-600 px-2 py-0.5 rounded">优先处理</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    {% if not user.is_authenticated or not user.profile or not user.profile.is_vip_active %}
+    <!-- 开通 VIP 区域 -->
+    <div class="px-4 pb-8">
+        <h3 class="font-bold text-gray-800 text-lg mb-4">🎯 选择套餐</h3>
+        
+        <div class="space-y-3">
+            <!-- 月卡 -->
+            <div class="p-4 rounded-xl border-2 border-gray-200 bg-white">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <h4 class="font-bold text-gray-800">月度会员</h4>
+                        <p class="text-xs text-gray-500">适合尝鲜体验</p>
+                    </div>
+                    <div class="text-right">
+                        <div class="text-2xl font-bold text-keke-primary">¥9.9</div>
+                        <div class="text-xs text-gray-400 line-through">¥19.9</div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 季卡 -->
+            <div class="p-4 rounded-xl border-2 border-purple-400 bg-gradient-to-r from-purple-50 to-pink-50 relative overflow-hidden">
+                <div class="absolute top-0 right-0 bg-gradient-to-r from-purple-500 to-pink-500 text-white text-xs px-3 py-1 rounded-bl-lg font-medium">
+                    最划算
+                </div>
+                <div class="flex items-center justify-between">
+                    <div>
+                        <h4 class="font-bold text-gray-800">季度会员</h4>
+                        <p class="text-xs text-gray-500">高性价比首选</p>
+                    </div>
+                    <div class="text-right">
+                        <div class="text-2xl font-bold text-purple-600">¥24.9</div>
+                        <div class="text-xs text-gray-400 line-through">¥59.7</div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 年卡 -->
+            <div class="p-4 rounded-xl border-2 border-gray-200 bg-white">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <h4 class="font-bold text-gray-800">年度会员</h4>
+                        <p class="text-xs text-gray-500">资深吃货专属</p>
+                    </div>
+                    <div class="text-right">
+                        <div class="text-2xl font-bold text-keke-primary">¥68</div>
+                        <div class="text-xs text-gray-400 line-through">¥238.8</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 开通按钮 -->
+        <div class="mt-6">
+            {% if user.is_authenticated %}
+            <button onclick="alert('支付功能开发中，敬请期待！')" class="w-full py-4 vip-gradient text-white font-bold rounded-xl shadow-lg text-lg">
+                立即开通 VIP
+            </button>
+            {% else %}
+            <a href="{% url 'login' %}?next={% url 'vip' %}" class="block w-full py-4 vip-gradient text-white font-bold rounded-xl shadow-lg text-lg text-center">
+                登录后开通
+            </a>
+            {% endif %}
+            <p class="text-center text-xs text-gray-400 mt-3">开通即表示同意《VIP服务协议》</p>
+        </div>
+    </div>
+    {% else %}
+    <!-- VIP 用户续费 -->
+    <div class="px-4 pb-8">
+        <div class="p-4 bg-gradient-to-r from-purple-50 to-pink-50 rounded-xl border border-purple-100">
+            <div class="flex items-center justify-between">
+                <div>
+                    <h4 class="font-bold text-gray-800">续费享优惠</h4>
+                    <p class="text-sm text-gray-500">续费立减 20%</p>
+                </div>
+                <button onclick="alert('续费功能开发中，敬请期待！')" class="px-4 py-2 vip-gradient text-white font-medium rounded-lg">
+                    立即续费
+                </button>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+    
+    <!-- FAQ -->
+    <div class="px-4 pb-8">
+        <h3 class="font-bold text-gray-800 text-lg mb-4">❓ 常见问题</h3>
+        
+        <div class="space-y-3 text-sm">
+            <details class="bg-white p-4 rounded-xl border border-gray-100">
+                <summary class="font-medium text-gray-800 cursor-pointer">VIP 开通后如何生效？</summary>
+                <p class="mt-2 text-gray-500">支付成功后即刻生效，可立即享受所有 VIP 特权。</p>
+            </details>
+            
+            <details class="bg-white p-4 rounded-xl border border-gray-100">
+                <summary class="font-medium text-gray-800 cursor-pointer">AI 对话推荐和普通推荐有什么区别？</summary>
+                <p class="mt-2 text-gray-500">普通用户每天有 5 次一键推荐机会，AI 会随机推荐。VIP 用户可以无限次与 AI 对话，告诉它你的具体需求（如"想吃辣的、人均20以内"），获得精准推荐。</p>
+            </details>
+            
+            <details class="bg-white p-4 rounded-xl border border-gray-100">
+                <summary class="font-medium text-gray-800 cursor-pointer">支持哪些支付方式？</summary>
+                <p class="mt-2 text-gray-500">目前支持微信支付和支付宝。</p>
+            </details>
+            
+            <details class="bg-white p-4 rounded-xl border border-gray-100">
+                <summary class="font-medium text-gray-800 cursor-pointer">可以退款吗？</summary>
+                <p class="mt-2 text-gray-500">开通后 7 天内如未使用任何 VIP 特权，可申请全额退款。</p>
+            </details>
+        </div>
+    </div>
+    
+    <!-- 底部占位 -->
+    <div class="h-24"></div>
+</div>
+{% endblock %}

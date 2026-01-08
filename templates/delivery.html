@@ -1,0 +1,101 @@
+{% extends 'base.html' %}
+
+{% block title %}外卖红黑榜 - 科科今天吃什么{% endblock %}
+
+{% block content %}
+<div class="max-w-lg mx-auto">
+    
+    <!-- 顶部 -->
+    <div class="sticky top-0 bg-white z-40 px-4 py-3 shadow-sm">
+        <h1 class="text-lg font-bold text-center text-gray-800">📋 外卖红黑榜</h1>
+    </div>
+    
+    <!-- Tab 切换 -->
+    <div class="bg-white border-b">
+        <div class="flex">
+            <button class="flex-1 py-3 text-center border-b-2 border-green-500 text-green-600 font-medium" data-tab="enter">
+                🟢 可进校
+            </button>
+            <button class="flex-1 py-3 text-center text-gray-500" data-tab="outside">
+                🔴 需出校取
+            </button>
+        </div>
+    </div>
+    
+    <!-- 可进校列表 -->
+    <div id="tab-enter" class="px-4 py-4">
+        {% for restaurant in can_enter_restaurants %}
+        <a href="{% url 'restaurant_detail' restaurant.id %}" class="block bg-white rounded-xl p-4 mb-3 shadow-sm">
+            <div class="flex items-start justify-between">
+                <div class="flex-1">
+                    <div class="flex items-center">
+                        <h4 class="font-medium text-gray-800">{{ restaurant.name }}</h4>
+                        {% if restaurant.rating_level >= 3 %}
+                        <span class="ml-2 text-xs px-2 py-0.5 rounded 
+                            {% if restaurant.rating_level == 5 %}badge-gold
+                            {% elif restaurant.rating_level == 4 %}badge-red
+                            {% else %}badge-blue{% endif %} text-white">
+                            {{ restaurant.rating_display }}
+                        </span>
+                        {% endif %}
+                    </div>
+                    <div class="flex items-center mt-2 text-sm text-gray-500">
+                        <span>📍 {{ restaurant.location }}</span>
+                        {% if restaurant.delivery_time %}
+                        <span class="ml-3">⏱️ {{ restaurant.delivery_time }}</span>
+                        {% endif %}
+                    </div>
+                </div>
+                <span class="bg-green-100 text-green-600 text-xs px-2 py-1 rounded-full">可进校</span>
+            </div>
+        </a>
+        {% empty %}
+        <div class="text-center py-12 text-gray-400">
+            <p class="text-4xl mb-3">🚗</p>
+            <p>暂无可进校的外卖商家</p>
+        </div>
+        {% endfor %}
+    </div>
+    
+    <!-- 需出校取列表 -->
+    <div id="tab-outside" class="px-4 py-4 hidden">
+        {% for restaurant in outside_restaurants %}
+        <a href="{% url 'restaurant_detail' restaurant.id %}" class="block bg-white rounded-xl p-4 mb-3 shadow-sm">
+            <div class="flex items-start justify-between">
+                <div class="flex-1">
+                    <div class="flex items-center">
+                        <h4 class="font-medium text-gray-800">{{ restaurant.name }}</h4>
+                    </div>
+                    <div class="flex items-center mt-2 text-sm text-gray-500">
+                        <span>📍 {{ restaurant.location }}</span>
+                    </div>
+                </div>
+                <span class="bg-red-100 text-red-600 text-xs px-2 py-1 rounded-full">需出校</span>
+            </div>
+        </a>
+        {% empty %}
+        <div class="text-center py-12 text-gray-400">
+            <p>暂无数据</p>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+
+<script>
+document.querySelectorAll('[data-tab]').forEach(btn => {
+    btn.addEventListener('click', function() {
+        const tab = this.dataset.tab;
+        
+        document.querySelectorAll('[data-tab]').forEach(b => {
+            b.classList.remove('border-b-2', 'border-green-500', 'text-green-600', 'font-medium');
+            b.classList.add('text-gray-500');
+        });
+        this.classList.add('border-b-2', 'border-green-500', 'text-green-600', 'font-medium');
+        this.classList.remove('text-gray-500');
+        
+        document.getElementById('tab-enter').classList.toggle('hidden', tab !== 'enter');
+        document.getElementById('tab-outside').classList.toggle('hidden', tab !== 'outside');
+    });
+});
+</script>
+{% endblock %}

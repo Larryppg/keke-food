@@ -1,0 +1,61 @@
+{% extends 'base.html' %}
+
+{% block title %}我的收藏 - 科科今天吃什么{% endblock %}
+
+{% block content %}
+<div class="max-w-lg mx-auto">
+    
+    <!-- 顶部 -->
+    <div class="sticky top-0 bg-white z-40 flex items-center px-4 py-3 border-b">
+        <a href="javascript:history.back()" class="text-gray-600">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/>
+            </svg>
+        </a>
+        <h1 class="ml-4 font-medium text-gray-800">我的收藏</h1>
+    </div>
+    
+    <!-- 收藏列表 -->
+    <div class="px-4 py-4">
+        {% if restaurants %}
+        <div class="space-y-3">
+            {% for restaurant in restaurants %}
+            <a href="{% url 'restaurant_detail' restaurant.id %}" class="block bg-white rounded-xl overflow-hidden shadow-sm">
+                <div class="flex">
+                    <div class="w-24 h-24 flex-shrink-0">
+                        {% if restaurant.cover_image %}
+                        <img src="{{ restaurant.cover_image.url }}" alt="{{ restaurant.name }}" class="w-full h-full object-cover">
+                        {% else %}
+                        <div class="w-full h-full bg-gradient-to-br from-gray-200 to-gray-300 flex items-center justify-center">
+                            <span class="text-3xl">🍽️</span>
+                        </div>
+                        {% endif %}
+                    </div>
+                    <div class="flex-1 p-3">
+                        <h4 class="font-medium text-gray-800">{{ restaurant.name }}</h4>
+                        <div class="flex items-center mt-1">
+                            {% if restaurant.rating_level >= 3 %}
+                            <span class="text-xs px-2 py-0.5 rounded 
+                                {% if restaurant.rating_level == 5 %}badge-gold
+                                {% elif restaurant.rating_level == 4 %}badge-red
+                                {% else %}badge-blue{% endif %} text-white">
+                                {{ restaurant.rating_display }}
+                            </span>
+                            {% endif %}
+                        </div>
+                        <p class="text-xs text-gray-400 mt-2">📍 {{ restaurant.location }}</p>
+                    </div>
+                </div>
+            </a>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="text-center py-16 text-gray-400">
+            <p class="text-5xl mb-4">❤️</p>
+            <p>还没有收藏任何餐厅</p>
+            <a href="{% url 'discover' %}" class="inline-block mt-4 text-keke-primary">去发现美食 →</a>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
