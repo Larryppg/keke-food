@@ -7,6 +7,7 @@ FROM python:3.11-slim
 ENV PYTHONDONTWRITEBYTECODE=1
 ENV PYTHONUNBUFFERED=1
 ENV DJANGO_SETTINGS_MODULE=keke_food.settings_prod
+ENV PORT=8000
 
 # 设置工作目录
 WORKDIR /app
@@ -30,12 +31,8 @@ RUN mkdir -p logs staticfiles media
 # 收集静态文件
 RUN python manage.py collectstatic --noinput
 
-# 暴露端口
-EXPOSE 8000
+# 暴露端口（Railway 会自动设置 PORT 环境变量）
+EXPOSE $PORT
 
-# 健康检查
-HEALTHCHECK --interval=30s --timeout=10s --start-period=5s --retries=3 \
-    CMD curl -f http://localhost:8000/ || exit 1
-
-# 启动命令
-CMD ["gunicorn", "keke_food.wsgi:application", "--bind", "0.0.0.0:8000", "--workers", "2", "--threads", "4", "--timeout", "120"]
+# 启动命令 - 使用 shell 形式以支持环境变量替换
+CMD gunicorn keke_food.wsgi:application --bind 0.0.0.0:$PORT --workers 2 --threads 4 --timeout 120
